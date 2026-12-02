@@ -50,3 +50,32 @@ if (!reduceMotion.matches) {
   }), { threshold: 0.12 });
   document.querySelectorAll('.clarity-grid, .section-heading, .practice-grid, .routine > *, .mobile-grid > *, .faq > *, .cta-inner').forEach(el => reveal.observe(el));
 }
+
+// A relative URL keeps the PWA usable when hosted at a subpath (such as GitHub Pages).
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(new URL('service-worker.js', document.baseURI)).catch(error => console.error('Service worker registration failed:', error));
+  });
+}
+let installPrompt = null;
+const installButton = document.querySelector('.install-button');
+const installNote = document.querySelector('.install-note');
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.hidden = false;
+});
+installButton.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  const prompt = installPrompt;
+  installPrompt = null;
+  installButton.hidden = true;
+  await prompt.prompt();
+  const choice = await prompt.userChoice;
+  if (choice.outcome === 'accepted') installNote.textContent = 'Curium is ready to add to your device.';
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  installButton.hidden = true;
+  installNote.textContent = 'Curium has been installed on this device.';
+});
