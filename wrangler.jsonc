@@ -1,0 +1,25 @@
+{
+  "name": "curium-landing",
+  "main": "worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "WAITLIST",
+        "class_name": "WaitlistStore"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "waitlist-v1",
+      "new_sqlite_classes": [
+        "WaitlistStore"
+      ]
+    }
+  ]
+}
